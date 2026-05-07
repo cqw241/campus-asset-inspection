@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="asset_types">
+        <item>电力设施</item>
+        <item>环卫设施</item>
+        <item>绿化景观</item>
+        <item>给排水设施</item>
+        <item>安防设施</item>
+        <item>其他</item>
+    </string-array>
+</resources>

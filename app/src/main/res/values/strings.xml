@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">校园资产巡检</string>
+    <string name="hint_search">搜索校园资产...</string>
+    <string name="title_add_asset">新增巡检资产</string>
+    <string name="label_asset_name">资产名称</string>
+    <string name="label_asset_type">设施类型</string>
+    <string name="label_asset_status">标记为待维修/损坏</string>
+    <string name="label_asset_photo">现场照片</string>
+    <string name="btn_save">保存</string>
+    <string name="btn_cancel">取消</string>
+    <string name="msg_save_success">资产已登记</string>
+    <string name="msg_input_name">请输入名称</string>
+    <string name="msg_locating">正在定位，请稍候...</string>
+    <string name="msg_perm_denied">需要权限以正常使用地图功能</string>
+    <string name="history_title">巡检历史记录</string>
+</resources>

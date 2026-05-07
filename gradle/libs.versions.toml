@@ -1,0 +1,23 @@
+[versions]
+agp = "9.1.0"
+junit = "4.13.2"
+junitVersion = "1.3.0"
+espressoCore = "3.7.0"
+appcompat = "1.6.1"
+material = "1.10.0"
+amapMapVersion = "9.5.0"
+amapSearchVersion = "9.4.5"
+
+[libraries]
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
+espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+
+# 使用连字符命名，Gradle 会生成 libs.amap.maps 访问器
+amap-maps = { group = "com.amap.api", name = "3dmap", version.ref = "amapMapVersion" }
+amap-search = { group = "com.amap.api", name = "search", version.ref = "amapSearchVersion" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
