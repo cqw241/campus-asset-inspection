@@ -3,6 +3,7 @@ package com.example.campus;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -47,11 +48,15 @@ public class AssetAdapter extends RecyclerView.Adapter<AssetAdapter.ViewHolder> 
         holder.tvCoords.setText(coords);
 
         if (item.getStatus() == 1) {
-            holder.tvStatus.setText("需维修");
-            holder.tvStatus.setTextColor(0xFFFF4444); // Red
+            holder.tvStatus.setText(R.string.status_repair);
+            holder.tvStatus.setTextColor(0xFFD65757);
+            holder.tvStatus.setBackgroundResource(R.drawable.bg_status_warn);
+            holder.ivTypeIcon.setImageResource(android.R.drawable.ic_dialog_alert);
         } else {
-            holder.tvStatus.setText("正常");
-            holder.tvStatus.setTextColor(0xFF669900); // Green
+            holder.tvStatus.setText(R.string.status_normal);
+            holder.tvStatus.setTextColor(0xFF2E9E62);
+            holder.tvStatus.setBackgroundResource(R.drawable.bg_status_ok);
+            holder.ivTypeIcon.setImageResource(android.R.drawable.ic_menu_mylocation);
         }
 
         holder.itemView.setOnClickListener(v -> {
@@ -68,9 +73,11 @@ public class AssetAdapter extends RecyclerView.Adapter<AssetAdapter.ViewHolder> 
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvName, tvInfo, tvCoords, tvStatus;
+        ImageView ivTypeIcon;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            ivTypeIcon = itemView.findViewById(R.id.iv_type_icon);
             tvName = itemView.findViewById(R.id.tv_asset_name);
             tvInfo = itemView.findViewById(R.id.tv_asset_info);
             tvCoords = itemView.findViewById(R.id.tv_asset_coords);

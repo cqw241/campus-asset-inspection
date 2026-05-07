@@ -1,42 +1,31 @@
 package com.example.campus;
 
 import android.Manifest;
-import android.content.pm.PackageManager;
-import android.graphics.Color;
-import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
 import android.content.Intent;
 import android.net.Uri;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
-import android.widget.ImageView;
-
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.core.content.FileProvider;
-
-import java.io.File;
-import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ImageView;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
 import com.amap.api.location.AMapLocationClient;
-import com.amap.api.location.AMapLocationClientOption;
 import com.amap.api.maps.AMap;
 import com.amap.api.maps.CameraUpdateFactory;
 import com.amap.api.maps.MapView;
@@ -44,15 +33,20 @@ import com.amap.api.maps.model.BitmapDescriptorFactory;
 import com.amap.api.maps.model.LatLng;
 import com.amap.api.maps.model.MarkerOptions;
 import com.amap.api.maps.model.MyLocationStyle;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-
+import java.io.File;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String TAG = "MainActivity";
     private static final int REQUEST_PERMISSIONS = 9527;
 
     private MapView mapView;
@@ -64,10 +58,16 @@ public class MainActivity extends AppCompatActivity {
     private AssetAdapter adapter;
     private List<AssetItem> assetList = new ArrayList<>();
     private BottomSheetBehavior<View> bottomSheetBehavior;
+    private TextView tvMapStatus;
+    private TextView tvAssetCount;
+    private TextView tvHistoryCount;
+    private TextView tvHistorySummary;
+    private TextView tvHistoryEmpty;
 
     private String currentPhotoPath;
     private ImageView currentPhotoPreview;
     private ActivityResultLauncher<Intent> takePhotoLauncher;
+    private BottomSheetDialog addAssetSheetDialog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -125,16 +125,20 @@ public class MainActivity extends AppCompatActivity {
         aMap.getUiSettings().setMyLocationButtonEnabled(false);
         aMap.setMyLocationEnabled(true);
         aMap.moveCamera(CameraUpdateFactory.zoomTo(16));
+        aMap.setTrafficEnabled(false);
     }
 
     private void initHistoryList() {
         View bottomSheet = findViewById(R.id.history_bottom_sheet);
         bottomSheetBehavior = BottomSheetBehavior.from(bottomSheet);
+        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
         
+        tvHistoryCount = findViewById(R.id.tv_history_count);
+        tvHistorySummary = findViewById(R.id.tv_history_summary);
+        tvHistoryEmpty = findViewById(R.id.tv_history_empty);
         rvHistory = findViewById(R.id.rv_history);
         rvHistory.setLayoutManager(new LinearLayoutManager(this));
         adapter = new AssetAdapter(assetList, item -> {
-            // 点击历史条目，地图中心移至该点并展开 InfoWindow
             LatLng latLng = new LatLng(item.getLatitude(), item.getLongitude());
             aMap.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 18));
             bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
@@ -143,23 +147,33 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void initUI() {
+        tvMapStatus = findViewById(R.id.tv_map_status);
+        tvAssetCount = findViewById(R.id.tv_asset_count);
+
         FloatingActionButton fabLocate = findViewById(R.id.fab_locate);
         fabLocate.setOnClickListener(v -> {
             if (aMap != null && aMap.getMyLocation() != null) {
                 LatLng latLng = new LatLng(aMap.getMyLocation().getLatitude(), aMap.getMyLocation().getLongitude());
                 aMap.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 18));
+                tvMapStatus.setText(R.string.msg_locate_ready);
+            } else {
+                Toast.makeText(this, R.string.msg_location_not_ready, Toast.LENGTH_SHORT).show();
             }
         });
 
         FloatingActionButton fabLayers = findViewById(R.id.fab_layers);
         fabLayers.setOnClickListener(v -> {
-            int currentType = aMap.getMapType();
-            if (currentType == AMap.MAP_TYPE_NORMAL) {
+            if (aMap.isTrafficEnabled()) {
+                aMap.setTrafficEnabled(false);
+                aMap.setMapType(AMap.MAP_TYPE_NORMAL);
+                Toast.makeText(this, R.string.msg_map_type_normal, Toast.LENGTH_SHORT).show();
+            } else if (aMap.getMapType() == AMap.MAP_TYPE_NORMAL) {
                 aMap.setMapType(AMap.MAP_TYPE_SATELLITE);
-                Toast.makeText(this, "卫星地图", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.msg_map_type_satellite, Toast.LENGTH_SHORT).show();
             } else {
                 aMap.setMapType(AMap.MAP_TYPE_NORMAL);
-                Toast.makeText(this, "标准地图", Toast.LENGTH_SHORT).show();
+                aMap.setTrafficEnabled(true);
+                Toast.makeText(this, R.string.msg_map_type_traffic, Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -170,17 +184,16 @@ public class MainActivity extends AppCompatActivity {
             return true;
         });
 
-        FloatingActionButton fabAdd = findViewById(R.id.fab_add);
+        ExtendedFloatingActionButton fabAdd = findViewById(R.id.fab_add);
         fabAdd.setOnClickListener(v -> {
             if (aMap.getMyLocation() != null) {
-                showAddDialog(aMap.getMyLocation().getLatitude(), aMap.getMyLocation().getLongitude());
+                showAddAssetSheet(aMap.getMyLocation().getLatitude(), aMap.getMyLocation().getLongitude());
             } else {
-                Toast.makeText(this, "定位未就绪", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.msg_location_not_ready, Toast.LENGTH_SHORT).show();
             }
         });
 
-        // 长按地图新增点位
-        aMap.setOnMapLongClickListener(latLng -> showAddDialog(latLng.latitude, latLng.longitude));
+        aMap.setOnMapLongClickListener(latLng -> showAddAssetSheet(latLng.latitude, latLng.longitude));
     }
 
     private void filterAssets(String query) {
@@ -200,49 +213,61 @@ public class MainActivity extends AppCompatActivity {
         for (AssetItem asset : assetList) {
             addMarker(asset);
         }
+        updateDashboard();
         if (assetList.isEmpty()) {
-            Toast.makeText(this, "未找到相关资产", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.msg_no_result, Toast.LENGTH_SHORT).show();
         } else {
             bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
         }
     }
 
-    private void showAddDialog(double lat, double lon) {
-        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
+    private void showAddAssetSheet(double lat, double lon) {
         View view = getLayoutInflater().inflate(R.layout.dialog_add_asset, null);
-        
         EditText etName = view.findViewById(R.id.et_asset_name);
         Spinner spinnerType = view.findViewById(R.id.spinner_type);
         CheckBox cbStatus = view.findViewById(R.id.cb_status);
+        TextView tvCoordsPreview = view.findViewById(R.id.tv_asset_coords_preview);
+        TextView btnCancel = view.findViewById(R.id.btn_cancel);
+        View btnSave = view.findViewById(R.id.btn_save_asset);
         currentPhotoPreview = view.findViewById(R.id.iv_photo_preview);
         currentPhotoPath = null;
+        tvCoordsPreview.setText(getString(
+                R.string.label_coord_preview) + "  " + String.format(Locale.getDefault(), "%.6f, %.6f", lat, lon));
 
         currentPhotoPreview.setOnClickListener(v -> dispatchTakePictureIntent());
-        
-        builder.setView(view)
-                .setTitle(R.string.title_add_asset)
-                .setPositiveButton(R.string.btn_save, (dialog, which) -> {
-                    String name = etName.getText().toString().trim();
-                    String type = spinnerType.getSelectedItem().toString();
-                    int status = cbStatus.isChecked() ? 1 : 0;
-                    
-                    if (!name.isEmpty()) {
-                        AssetItem item = new AssetItem(name, type, lat, lon, status, currentPhotoPath, System.currentTimeMillis());
-                        long id = dbHelper.addAsset(item);
-                        item.setId((int) id);
-                        
-                        addMarker(item);
-                        assetList.add(0, item);
-                        adapter.notifyItemInserted(0);
-                        rvHistory.scrollToPosition(0);
-                        
-                        Toast.makeText(this, R.string.msg_save_success, Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(this, R.string.msg_input_name, Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton(R.string.btn_cancel, null)
-                .show();
+
+        addAssetSheetDialog = new BottomSheetDialog(this);
+        addAssetSheetDialog.setContentView(view);
+        addAssetSheetDialog.setOnDismissListener(dialog -> tvMapStatus.setText(R.string.label_map_status_ready));
+        addAssetSheetDialog.show();
+        tvMapStatus.setText(R.string.msg_ready_to_collect);
+
+        btnCancel.setOnClickListener(v -> addAssetSheetDialog.dismiss());
+        btnSave.setOnClickListener(v -> {
+            String name = etName.getText().toString().trim();
+            String type = spinnerType.getSelectedItem().toString();
+            int status = cbStatus.isChecked() ? 1 : 0;
+
+            if (name.isEmpty()) {
+                Toast.makeText(this, R.string.msg_input_name, Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            AssetItem item = new AssetItem(name, type, lat, lon, status, currentPhotoPath, System.currentTimeMillis());
+            long id = dbHelper.addAsset(item);
+            item.setId((int) id);
+
+            addMarker(item);
+            assetList.add(0, item);
+            adapter.notifyItemInserted(0);
+            rvHistory.scrollToPosition(0);
+            updateDashboard();
+            bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+            tvMapStatus.setText(R.string.label_map_status_ready);
+
+            Toast.makeText(this, R.string.msg_save_success, Toast.LENGTH_SHORT).show();
+            addAssetSheetDialog.dismiss();
+        });
     }
 
     private void dispatchTakePictureIntent() {
@@ -251,7 +276,7 @@ public class MainActivity extends AppCompatActivity {
         try {
             photoFile = createImageFile();
         } catch (IOException ex) {
-            Toast.makeText(this, "创建文件失败", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.msg_camera_error, Toast.LENGTH_SHORT).show();
         }
         if (photoFile != null) {
             Uri photoURI = FileProvider.getUriForFile(this,
@@ -289,6 +314,18 @@ public class MainActivity extends AppCompatActivity {
         for (AssetItem asset : assetList) {
             addMarker(asset);
         }
+        updateDashboard();
+    }
+
+    private void updateDashboard() {
+        int count = assetList.size();
+        tvAssetCount.setText(getString(R.string.label_asset_count, count));
+        tvHistoryCount.setText(getString(R.string.label_history_count, count));
+        tvHistorySummary.setText(count == 0
+                ? getString(R.string.history_empty)
+                : getString(R.string.label_history_summary));
+        tvHistoryEmpty.setVisibility(count == 0 ? View.VISIBLE : View.GONE);
+        rvHistory.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
     }
 
     private void checkPermissions() {
@@ -328,7 +365,7 @@ public class MainActivity extends AppCompatActivity {
                     aMap.setMyLocationEnabled(true);
                 }
             } else {
-                Toast.makeText(this, "需要权限以正常使用地图功能", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.msg_perm_denied, Toast.LENGTH_LONG).show();
             }
         }
     }

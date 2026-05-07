@@ -2,6 +2,26 @@
     <string name="app_name">校园资产巡检</string>
     <string name="hint_search">搜索校园资产...</string>
     <string name="title_add_asset">新增巡检资产</string>
+    <string name="title_screen">校园资产巡检</string>
+    <string name="subtitle_screen">空间定位 · 数据采集 · 巡检留痕</string>
+    <string name="label_map_status_ready">地图巡检中</string>
+    <string name="label_history_summary">轻触查看最近巡检记录</string>
+    <string name="label_asset_count">%1$d 项已采集</string>
+    <string name="label_asset_count_default">0 项已采集</string>
+    <string name="label_history_count">%1$d 项记录</string>
+    <string name="label_history_count_default">0 项记录</string>
+    <string name="label_coord_preview">定位坐标</string>
+    <string name="label_form_hint">在地图落点后补充设施信息与现场照片</string>
+    <string name="btn_save_asset">保存采集</string>
+    <string name="btn_cancel_text">取消</string>
+    <string name="msg_ready_to_collect">已定位采集点，填写信息后保存</string>
+    <string name="msg_locate_ready">已回到当前位置</string>
+    <string name="msg_camera_error">创建文件失败</string>
+    <string name="msg_map_type_satellite">卫星地图</string>
+    <string name="msg_map_type_normal">标准地图</string>
+    <string name="msg_map_type_traffic">实时交通</string>
+    <string name="msg_no_result">未找到相关资产</string>
+    <string name="msg_location_not_ready">定位未就绪</string>
     <string name="label_asset_name">资产名称</string>
     <string name="label_asset_type">设施类型</string>
     <string name="label_asset_status">标记为待维修/损坏</string>
@@ -13,4 +33,7 @@
     <string name="msg_locating">正在定位，请稍候...</string>
     <string name="msg_perm_denied">需要权限以正常使用地图功能</string>
     <string name="history_title">巡检历史记录</string>
+    <string name="history_empty">暂无巡检记录，长按地图即可新增采集点</string>
+    <string name="status_normal">正常</string>
+    <string name="status_repair">需维修</string>
 </resources>
